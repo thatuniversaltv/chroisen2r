@@ -201,6 +201,8 @@ static int check_files(const char *gameDir, const File *files, size_t n, int dee
     size_t i;
     for (i = 0; i < n; i++) {
         job->progress = (double)i / (double)n;
+        /* Starting offline allows custom assets. Explicit Verify still checks the manifest. */
+        if (deep < 0 && !strncmp(files[i].path, "assets/", 7)) continue;
         snprintf(path, sizeof path, "%s/%s", gameDir, files[i].path);
         if (lstat(path, &st) || !S_ISREG(st.st_mode) || st.st_size != files[i].size ||
             (deep && (!sha_file(path, sha) || strcmp(sha, files[i].sha)))) {
@@ -223,7 +225,7 @@ const char *import_game_dir(const char *dataDir) {
     return dir;
 }
 
-int import_verify(const char *dataDir, int deep, ImportJob *job) {
+static int verify(const char *dataDir, int deep, ImportJob *job) {
     char path[4096], sha[65];
     File *files;
     size_t n;
@@ -240,7 +242,7 @@ int import_verify(const char *dataDir, int deep, ImportJob *job) {
     free_files(files, n);
     snprintf(job->status, sizeof job->status, "%s", ok ? "ok" : "failed");
     if (ok)
-        snprintf(job->message, sizeof job->message, "%s check passed: %zu files of Chroisen2 %s.", deep ? "Deep" : "Quick",
+        snprintf(job->message, sizeof job->message, "%s check passed: %zu files of Chroisen2 %s.", deep < 0 ? "Startup" : deep ? "Deep" : "Quick",
                  n, IMPORT_VERSION);
     set_stage(job, ok ? IMPORT_DONE : IMPORT_FAILED, 1);
     return ok;
@@ -456,4 +458,11 @@ done:
     unlink(lock);
     set_stage(job, ok ? IMPORT_DONE : IMPORT_FAILED, 1);
     return ok;
+}
+
+int import_verify(const char *dataDir, int deep, ImportJob *job) {
+    return verify(dataDir, !!deep, job);
+}
+int import_startup(const char *dataDir, ImportJob *job) {
+    return verify(dataDir, -1, job);
 }

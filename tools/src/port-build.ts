@@ -133,6 +133,8 @@ export const HOST_HOOK_UNITS: Record<string, [string, string][]> = {
 }
 /** Selected definitions renamed to C2R_orig_<name> and wrapped by port/host (to observe their arguments). */
 export const DEFINITION_WRAPS: string[] = [
+  'KeyMakeRebirthSet',
+  'TouchMakeRebirthSet',
   'DrawXionDead',
   'KeyXionDead',
   'TouchXionDead',
@@ -398,7 +400,7 @@ export function narrowReturns(readelf: string): Map<string, Widen> {
 
 /** Host target: the 32-bit milestone build, or the 64-bit build path (compiles once P4 lands). */
 /** The version a build shows. Your own builds add "-dev". The first heading of port/app/changelog.inc is the same. */
-export const PORT_VERSION = '0.2.2'
+export const PORT_VERSION = '0.3.5'
 
 export type Arch = 'i386' | 'x86_64'
 
@@ -762,7 +764,8 @@ export async function build(
   // Debug info names every source file; without this a build you share carries your home folder's name.
   const prefixMap = [...new Set([root, tree])].map((dir) => `-ffile-prefix-map=${dir}=.`)
   const unitsDir = join(tree, 'out/relink/units')
-  if (!existsSync(unitsDir)) throw new Error(`${unitsDir} is missing: run \`pnpm decomp:relink\` first`)
+  if (!existsSync(unitsDir))
+    throw new Error(`${unitsDir} is missing: run \`pnpm decomp:relink\` first`)
   mkdirSync(join(out, 'objs'), { recursive: true })
   mkdirSync(join(out, 'host'), { recursive: true })
   const config = JSON.parse(readFileSync(join(tree, 'decomp/config.json'), 'utf8')) as {

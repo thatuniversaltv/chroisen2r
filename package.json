@@ -1,6 +1,6 @@
 {
   "name": "chroisen2r",
-  "version": "0.2.2",
+  "version": "0.3.5",
   "private": true,
   "type": "module",
   "description": "The Chronicles of Chroisen 2 as readable C, and a port that runs it. Bring your own 1.0.6 APK.",
@@ -15,6 +15,7 @@
     "decomp:relink": "node --import tsx tools/src/relink.ts",
     "decomp:check": "node --import tsx tools/src/decomp-check.ts",
     "decomp:verify": "pnpm decomp:score && pnpm decomp:relink && pnpm decomp:check",
+    "port:bulk-fuse": "node --import tsx mods/builtin/bulk_fuse/test.ts --run",
     "port:build": "node --import tsx tools/src/port-build.ts build",
     "port:replay": "node --import tsx tools/src/port-build.ts replay",
     "port:run": "node --import tsx tools/src/port-build.ts run",

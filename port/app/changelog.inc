@@ -1,4 +1,8 @@
 /* the News text. */
+    "## 0.3.5 · Bulk fusion\n"
+    "- Exchange stones in batches at the NPC or fuse many pairs in your bag. You can turn this off in Mods.\n"
+    "- Fixed switches on the last page of Mods and empty slots in the rebirth shop.\n"
+    "- Fixed a camera memory leak when changing maps.\n\n"
     "## 0.2.2 · quick hotbar\n"
     "- New mod: Quick hotbar. The hotbar page switches at once and its skills work right away, with touch, keyboard or controller. It starts off; turn it on in Mods\n"
     "- Fixed Turbo attack not repeating while you hold the attack button on a controller\n"

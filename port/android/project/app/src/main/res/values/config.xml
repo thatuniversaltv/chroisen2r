@@ -1,0 +1,4 @@
+<resources>
+    <!-- All SDK 35 configChanges flags plus asset paths (bit 31), which has no public name. -->
+    <integer name="handled_changes">0xd000ffff</integer>
+</resources>

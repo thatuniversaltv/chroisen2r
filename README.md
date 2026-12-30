@@ -37,7 +37,7 @@ pnpm port:run
 | ----------------------------------------------------- | ------------------------------------------------- |
 | source for all 1,432 functions of the game's library  | the APK, or anything unpacked from it             |
 | the port: window, sound, input, launcher, menus       | the game's art, music, sound, maps and story text |
-| 20 working mods, a mod API and four examples to copy  | ready-made builds or downloads                    |
+| 21 working mods, a mod API and four examples to copy  | ready-made builds or downloads                    |
 | the tools that build it and check it against your APK | anyone's saves                                    |
 
 one gray spot: some short texts and small number tables from the original library are inside the C, because the bytes can't match without them. a test of the bulk sell mod also lists which quest needs which item (71 rows of ids, no text).

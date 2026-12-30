@@ -1,0 +1,9 @@
+id = bulk_fuse
+name = Bulk fusion
+description = Exchange stones on the NPC quest list or fuse pairs from your bag. Press Right at the NPC or Up in Fusion.
+version = 1
+author = chroisen2r
+adapter = 2
+default = on
+order = 23
+native_builtin = mod.c

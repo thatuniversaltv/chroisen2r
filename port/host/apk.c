@@ -37,9 +37,9 @@ static unsigned char *root_read(const char *name, long *size) {
     long n = root_size(name);
     unsigned char *out;
     FILE *file;
-    if (n < 0 || !root_path(name, path, sizeof path) || !(file = fopen(path, "rb"))) return NULL;
+    if (n < 0 || n > ENTRY_MAX || !root_path(name, path, sizeof path) || !(file = fopen(path, "rb"))) return NULL;
     out = malloc((size_t)n + 1u);
-    if (out && fread(out, 1, (size_t)n, file) != (size_t)n) { free(out); out = NULL; }
+    if (out && (fread(out, 1, (size_t)n, file) != (size_t)n || fgetc(file) != EOF || ferror(file))) { free(out); out = NULL; }
     fclose(file);
     if (!out) return NULL;
     out[n] = 0;

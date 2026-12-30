@@ -67,7 +67,7 @@ static int profileLineCount;
 /* Linked native built-ins (weak: absent when the build did not compile that mod.c). */
 #define NATIVE(id) extern int chroisen2r_mod_init_##id(const C2rModApi *) __attribute__((weak));
 #define NATIVES(X)                                                                                           \
-    X(adaptive_controls) X(autosave) X(big_minimap) X(bulk_sell) X(camera_zoom) X(controller_support)       \
+    X(adaptive_controls) X(autosave) X(big_minimap) X(bulk_fuse) X(bulk_sell) X(camera_zoom) X(controller_support)       \
     X(game_speed) X(keyboard_shortcuts) X(online_services) X(quest_chro_rewards) X(quest_recovery)          \
     X(turbo_attack) X(upscaling)
 NATIVES(NATIVE)
@@ -226,7 +226,7 @@ static void load_manifest(const char *id) {
 static const char *const supported[] = {"streamlined_death_menu", "big_minimap", "camera_zoom",
     "game_speed", "upscaling", "autosave", "turbo_attack", "auto_pickup",
     "keyboard_shortcuts", "controller_support", "adaptive_controls",
-    "bulk_sell", "quest_recovery", "per_save_storage", "instant_strengthening",
+    "bulk_fuse", "bulk_sell", "quest_recovery", "per_save_storage", "instant_strengthening",
     "free_chro_shop", "chro_purchase_limits", "quest_chro_rewards", "chro_monster_drops",
     "quick_hotbar"};
 static int is_supported(const char *id) {

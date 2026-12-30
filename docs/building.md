@@ -60,7 +60,7 @@ pnpm port:android:build
 
 this needs `curl` and `make` too, and the output of `pnpm decomp:verify`. the flag means you agree to [Google's SDK license](https://developer.android.com/studio/terms).
 
-the setup downloads a JDK, the Android SDK and NDK, Gradle, SDL2, FreeType and libiconv into `out/android-toolchain/` (about 3.5 GB unpacked). the first build also fetches Google's Android plugin for Gradle, and Gradle checks each file of it against a SHA-256 list in the repo. the result is a debug APK without game files; on the phone it asks for your 1.0.6 APK. see [port/android/README.md](../port/android/README.md).
+the setup downloads a JDK, the Android SDK and NDK, Gradle, SDL2, FreeType and libiconv into `out/android-toolchain/` (about 3.5 GB unpacked). the first build also fetches Google's Android plugin for Gradle, and Gradle checks each file of it against a SHA-256 list in the repo. once the dependencies are cached you can use `pnpm port:android:build --offline`. the result is a debug APK without game files; on the phone it asks for your 1.0.6 APK. see [port/android/README.md](../port/android/README.md).
 
 ## web
 

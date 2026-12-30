@@ -24,7 +24,7 @@
 #ifdef C2R_RELEASE_VERSION
 #define APP_VERSION C2R_RELEASE_VERSION
 #else
-#define APP_VERSION "0.2.2-dev"
+#define APP_VERSION "0.3.5-dev"
 #endif
 
 const char *app_version(void) { return APP_VERSION; }

@@ -16,7 +16,7 @@ const char *const appNews =
     ;
 
 #ifndef C2R_RELEASE_VERSION
-#define C2R_RELEASE_VERSION "0.2.2"
+#define C2R_RELEASE_VERSION "0.3.5"
 #endif
 const char *app_version(void) { return C2R_RELEASE_VERSION; }
 

@@ -6,6 +6,7 @@ this runs the mods in `mods/builtin/` on the port. [docs/modding.md](../../docs/
 - `lua-mods.c`: runs `main.lua`
 - `hooks.c`, `game*.c`: the moments where the port asks mods, and the things mods may do to the game
 - `draw-*.c`, `menu-*.c`: hooks for the camera, minimap, death menu and settings
+- `bulk-fuse.c` runs the stone exchanges and bag fusions. `crafter.inc` skips empty slots in the rebirth shop
 - `input-*.c`: keyboard, controller and button hints
 - `replays/`: scripted runs for single mods
 

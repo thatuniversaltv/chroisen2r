@@ -214,7 +214,7 @@ static void check_game(void) {
     const char *dir = import_game_dir(gameRoot);
     ImportJob quick;
     memset(&quick, 0, sizeof quick);
-    gameReady = dir && import_verify(gameRoot, 0, &quick);
+    gameReady = dir && import_startup(gameRoot, &quick);
     snprintf(gameStatus, sizeof gameStatus, "%s", gameReady ? quick.message : dir ? quick.message : "No game files yet.");
 }
 
