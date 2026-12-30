@@ -60,12 +60,12 @@ extern WEAK void C2R_AndroidCrashReport(void);                     /* port/andro
 extern int GetTouchArea(int x, int y);
 extern unsigned char MyOption[150];
 #if defined(C2R_APP_SHELL) || defined(__ANDROID__)
-/* port/app/app-cli.c (desktop app shell): C2R_RELEASE_VERSION when the build passes it, else "0.2.2-dev".
+/* port/app/app-cli.c (desktop app shell): C2R_RELEASE_VERSION when the build passes it, else "0.3.5-dev".
    Android: port/android/jni/android-menu.c, linked into the same library (one version string there). */
 extern const char *app_version(void);
 #else
 #ifndef C2R_RELEASE_VERSION
-#define C2R_RELEASE_VERSION "0.2.2" /* a build without the app shell */
+#define C2R_RELEASE_VERSION "0.3.5" /* a build without the app shell */
 #endif
 static const char *app_version(void) { return C2R_RELEASE_VERSION; }
 #endif

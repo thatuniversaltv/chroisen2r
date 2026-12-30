@@ -179,8 +179,17 @@ static void scope_now(void) {
     }
     vanilla = vanilla_percent(menu, option);
     percent = filtered_percent(vanilla, menu, option);
+    /* Both paths replace the scoped descriptor and its pixel pointer on every map.
+       Retire the previous pair only after both globals point to the new buffer.
+       The main canvas and the second offscreen buffer have separate lifetimes. */
+    FrameBuffer *previous = offScreenBuffer_Scoped.buffer;
     if (percent == vanilla) C2R_orig_ChangeScope((int)option);
     else apply_rate(percent);
+    if (previous && previous != offScreenBuffer_Scoped.buffer &&
+        previous->pixels != pOffScreenBuffer_Scoped.pixels) {
+        free(previous->pixels);
+        free(previous);
+    }
     if (trace < 0) trace = getenv("C2R_MODS_TRACE") != NULL;
     if (trace) fprintf(stderr, "mods trace: scope menu %d option %u vanilla %u -> %d\n", menu, option, vanilla, m_ScopeRate);
 }

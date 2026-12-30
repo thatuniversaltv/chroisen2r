@@ -30,10 +30,11 @@ enum { H = 480 };
 /* The Mods list geometry, kept from 0.1.32 (450 x 440 panel centred, six 408 x 50 rows, 53 apart). */
 enum { LIST_ROWS = 6, LIST_TOP = 56, LIST_PITCH = 53, LIST_HEIGHT = 50, LIST_WIDTH = 408, SWITCH_WIDTH = 70,
        GEAR_WIDTH = 46, TEXT_ROWS = 15, TEXT_PITCH = 20 };
-/* Hit areas: tabs 0-4, close 5, prev/next 6/7, modal close 8, yes/no 9/10, rows 20+, switches 40+, gears 60+,
-   settings rows 80+, their left/right arrows 100+/120+. */
+/* Reserve one ID per table slot, including rows outside the visible page. */
 enum { AREA_TAB = 0, AREA_CLOSE = 5, AREA_PREV = 6, AREA_NEXT = 7, AREA_MODAL_CLOSE = 8, AREA_YES = 9, AREA_NO = 10,
-       AREA_ROW = 20, AREA_SWITCH = 40, AREA_GEAR = 60, AREA_SET = 80, AREA_LEFT = 100, AREA_RIGHT = 120 };
+       AREA_ROW = 20, AREA_SWITCH = AREA_ROW + APP_MAX_MODS, AREA_GEAR = AREA_SWITCH + APP_MAX_MODS,
+       AREA_SET = AREA_GEAR + APP_MAX_MODS, AREA_LEFT = AREA_SET + APP_MAX_SETTINGS,
+       AREA_RIGHT = AREA_LEFT + APP_MAX_SETTINGS };
 enum { WHITE = NATIVE_WHITE, GREY = NATIVE_GREY, GOLD = NATIVE_TITLE, GREEN = NATIVE_ON, VALUE = NATIVE_VALUE };
 int port_width(void); /* the canvas width (port/host/main.c; 800 unless the window is wider) */
 #define W (port_width())
@@ -217,8 +218,36 @@ static void modal_key(SDL_Keycode key) {
     }
 }
 
+/* Both SDL versions use the same ordering for the face buttons and D-pad. */
+static SDL_Keycode pad_key(const SDL_Event *e) {
+#if C2R_HOST_SDL == 3
+    if (e->type != SDL_EVENT_GAMEPAD_BUTTON_DOWN) return 0;
+    int b = e->gbutton.button;
+    int first = SDL_GAMEPAD_BUTTON_DPAD_UP;
+#else
+    if (e->type != SDL_CONTROLLERBUTTONDOWN) return 0;
+    int b = e->cbutton.button;
+    int first = SDL_CONTROLLER_BUTTON_DPAD_UP;
+#endif
+    static const SDL_Keycode arrows[] = {SDLK_UP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT};
+    if (b >= first && b < first + 4) return arrows[b-first];
+    if (b == 0) return SDLK_RETURN;
+    if (b == 1) return SDLK_ESCAPE;
+    if (b == 2) return SDLK_BACKSPACE;
+    if (b == 3) return SDLK_TAB;
+    return 0;
+}
+
 int app_overlay_event(const void *event) {
     const SDL_Event *e = event;
+    SDL_Event mapped;
+    SDL_Keycode pad = menuOpen ? pad_key(e) : 0;
+    if (pad) {
+        SDL_zero(mapped);
+        mapped.type = SDL_EVENT_KEY_DOWN;
+        APP_KEY(&mapped) = pad;
+        e = &mapped;
+    }
     if (menuOpen && tab == TAB_SAVES && app_saves_event(e)) return 1;
     if (e->type == SDL_EVENT_KEY_DOWN && APP_KEY(e) == SDLK_F4 && !e->key.repeat && !(APP_KMOD(e) & SDL_KMOD_ALT)) {
         if (menuOpen) set_tab(TAB_SAVES);

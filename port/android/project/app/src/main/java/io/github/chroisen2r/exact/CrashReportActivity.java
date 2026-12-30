@@ -96,6 +96,7 @@ public final class CrashReportActivity extends Activity {
         int n = 0;
         byte[] buffer = new byte[64 << 10];
         for (File f : list) {
+            if (f.getName().startsWith(".") || java.nio.file.Files.isSymbolicLink(f.toPath())) continue;
             if (f.isDirectory()) {
                 n += add(zip, f, prefix + f.getName() + "/");
                 continue;

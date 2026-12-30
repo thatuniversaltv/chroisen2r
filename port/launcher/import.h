@@ -30,6 +30,7 @@ int import_identify(const char *apk, ImportJob *job);
    `repaired`). deep: the unchanged check compares SHA-256 too. force: always re-extract. 1 on success. */
 int import_apk(const char *apk, const char *dataDir, int deep, int force, ImportJob *job);
 /* Quick (type and size of every file) or deep (also SHA-256) check of <dataDir>/game. 1 when valid. */
+int import_startup(const char *dataDir, ImportJob *job);
 int import_verify(const char *dataDir, int deep, ImportJob *job);
 /* "<dataDir>/game/1.0.6" when the manifest names that root (no file check); NULL otherwise. Static buffer. */
 const char *import_game_dir(const char *dataDir);

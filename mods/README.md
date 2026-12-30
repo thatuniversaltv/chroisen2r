@@ -1,9 +1,9 @@
 # mods
 
-optional changes to the game. most start off. controller support, keyboard shortcuts and button hints start on for PC. use SYSTEM > Mods and restart the game.
+optional changes to the game. bulk fusion starts on. controller support, keyboard shortcuts and button hints start on for PC. use SYSTEM > Mods and restart the game.
 
 - `api/`: what a mod may do. `chroisen2r_mod.h` is the one to read first
-- `builtin/`: the 21 mods in this repo. 20 work; `online_services` is a placeholder the port doesn't build
+- `builtin/`: the 22 mods in this repo. 21 work. `online_services` is a placeholder the port doesn't build
 - `examples/`: try [half price](examples/half_price_chro/), [a slider](examples/price_cap/) or [a map log](examples/map_log/) in Lua, or [a map notice](examples/map_notice/) in C
 
 [docs/modding.md](../docs/modding.md) shows how to write one. `pnpm mods:check` checks the packages.
@@ -14,6 +14,7 @@ optional changes to the game. most start off. controller support, keyboard short
 | [auto_pickup](builtin/auto_pickup/README.md)                       | picks up drops near you                                  |
 | [autosave](builtin/autosave/README.md)                             | saves for you                                            |
 | [big_minimap](builtin/big_minimap/README.md)                       | bigger dungeon map in the corner                         |
+| [bulk_fuse](builtin/bulk_fuse/README.md)                           | exchange stones or fuse pairs in batches                 |
 | [bulk_sell](builtin/bulk_sell/README.md)                           | sell many items at once                                  |
 | [camera_zoom](builtin/camera_zoom/README.md)                       | zoom in and out                                          |
 | [chro_monster_drops](builtin/chro_monster_drops/README.md)         | monsters sometimes drop Chro                             |

@@ -102,6 +102,8 @@ int port_game_quest(int side, unsigned id) {
     return 2;
 }
 void port_game_rewarded(int result) {
+    extern int bulk_fuse_exchanging(void);
+    if (bulk_fuse_exchanging()) return;
     if (result == 2 && !CanSave() && !game_checkpoint()) port_game_message("Cannot save quest checkpoint");
     port_mods_event("quest_rewarded",NULL);
 }
@@ -179,3 +181,4 @@ void port_game_pack_text(char *text) {
     memcpy(price,"Free",4);
     memmove(price+4,end,strlen(end)+1);
 }
+#include "crafter.inc"

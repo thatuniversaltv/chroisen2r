@@ -446,13 +446,18 @@ void port_tick(void) {
     ticks++;
     virtualMs += timerDelay > 0 ? (unsigned)timerDelay : 10;
     port_mods_after_tick(port_now_ms());
+    extern void bulk_fuse_draw(void);
+    bulk_fuse_draw();
     extern void port_game_merchant_tick(uint64_t);
     port_game_merchant_tick(port_now_ms());
     extern void port_game_chro_after_tick(void); /* wallet balance shown after a load */
     port_game_chro_after_tick();
+    clear_local_refs();
     if (testapi_enabled) testapi_tick_end();
 }
 void port_event(int event, int x, int y) {
+    extern int bulk_fuse_input(int, int, int);
+    if (bulk_fuse_input(event, x, y)) { clear_local_refs(); return; }
     extern int port_game_merchant_input(int, int, int, uint64_t);
     if (port_game_merchant_input(event, x, y, port_now_ms())) return;
     port_mods_input(event, x, y);
@@ -461,6 +466,8 @@ void port_event(int event, int x, int y) {
     port_mods_after_event();
 }
 int port_back(void) {
+    extern int bulk_fuse_input(int, int, int);
+    if (bulk_fuse_input(2, -16, 0)) return 1;
     int result = Java_com_wine_chroisen2eng_Native_TouchBackBtnN(&env, (jobject)1);
     clear_local_refs();
     return result;

@@ -32,7 +32,7 @@ void test('Android uses the desktop definition wraps only on their owners and ke
   assert.deepEqual(androidWraps(['Touch_Press', 'DrawUI']), [
     ['Touch_Press', 'C2R_orig_Touch_Press']
   ])
-  assert.equal(androidWraps(DEFINITION_WRAPS).length, 12)
+  assert.equal(androidWraps(DEFINITION_WRAPS).length, 14)
   assert.deepEqual(liveShims('decomp/module-01/draw-special-popup.c', [], new Map()).keep, [
     ['GetDpadFuncVal', 'C2R_GetDpadFuncValHud']
   ])
@@ -53,8 +53,11 @@ void test('Android stages offline packages and mobile defaults from the validate
     menu.map((m) => m.id),
     offline.map((m) => m.id)
   )
-  assert.equal(menu.length, 20)
-  assert.equal(menu.filter((m) => m.enabled).length, 0)
+  assert.equal(menu.length, 21)
+  assert.deepEqual(
+    menu.filter((m) => m.enabled).map((m) => m.id),
+    ['bulk_fuse']
+  )
   assert.equal(menu.find((m) => m.id === 'camera_zoom')?.settings[0].initial, 200)
   assert.equal(existsSync(join(assets, 'online_services')), false)
   for (const { id, fields } of offline) {
@@ -101,6 +104,8 @@ void test('Gradle checks its downloads against SHA-256 hashes kept beside the pr
     'sha256',
     'assembleDebug'
   ])
+  assert.ok(!gradleArgs('p').includes('--offline'))
+  assert.ok(gradleArgs('p', false, true).includes('--offline'))
   const empty = mkdtempSync(join(tmpdir(), 'c2r-gradle-hashes-'))
   try {
     assert.throws(() => gradleBuild(empty, empty), /verification-metadata\.xml is missing/)
@@ -182,4 +187,41 @@ void test('smoke maps game points into the landscape letterbox and refuses non-e
   assert.equal(emulatorSerial('emulator-5560'), 'emulator-5560')
   assert.throws(() => emulatorSerial('PHONE12345'), /emulators only/)
   assert.throws(() => emulatorSerial('192.168.1.2:5555'), /emulators only/)
+})
+
+void test('the game, import and save screens handle configuration changes in place', () => {
+  const main = 'port/android/project/app/src/main'
+  const manifest = readFileSync(join(main, 'AndroidManifest.xml'), 'utf8')
+  const resources = readFileSync(join(main, 'res/values/config.xml'), 'utf8')
+  const mask = Number(
+    resources.match(/<integer name="handled_changes">(0x[\da-f]+)<\/integer>/)?.[1]
+  )
+  const flags = [
+    'mcc',
+    'mnc',
+    'locale',
+    'touchscreen',
+    'keyboard',
+    'keyboardHidden',
+    'navigation',
+    'orientation',
+    'screenLayout',
+    'uiMode',
+    'screenSize',
+    'smallestScreenSize',
+    'density',
+    'layoutDirection',
+    'colorMode',
+    'grammaticalGender'
+  ]
+  for (const [bit, name] of flags.entries()) assert.ok(mask & (1 << bit), name)
+  assert.ok(mask & 0x10000000, 'fontWeightAdjustment')
+  assert.ok(mask & 0x40000000, 'fontScale')
+  assert.ok(mask & 0x80000000, 'assetsPaths')
+  for (const name of ['ExactActivity', 'LauncherActivity', 'SaveManagerActivity']) {
+    const tag = manifest
+      .match(/<activity\s[^>]+>/g)
+      ?.find((t) => t.includes('android:name=".' + name + '"'))
+    assert.ok(tag?.includes('android:configChanges="@integer/handled_changes"'), name)
+  }
 })

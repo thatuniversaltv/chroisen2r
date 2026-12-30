@@ -250,7 +250,8 @@ export async function compileMatched(
     functions: CatalogRow[]
   }
   const unitsDir = join(root, 'out/relink/units')
-  if (!existsSync(unitsDir)) throw new Error(`${unitsDir} is missing: run \`pnpm decomp:relink\` first`)
+  if (!existsSync(unitsDir))
+    throw new Error(`${unitsDir} is missing: run \`pnpm decomp:relink\` first`)
   const symtabs = config.units.map((_, i) => {
     const elf = new ArmElf(readFileSync(join(unitsDir, `${String(i).padStart(3, '0')}.o`)))
     return elf.symbols(elf.section('.symtab'))
@@ -622,7 +623,7 @@ export const GRADLE_HASHES = 'gradle/verification-metadata.xml'
  * Gradle's arguments. It checks every plugin and library it resolves against GRADLE_HASHES
  * and stops on one that is unknown or differs; writeHashes makes Gradle record them instead.
  */
-export function gradleArgs(project: string, writeHashes = false): string[] {
+export function gradleArgs(project: string, writeHashes = false, offline = false): string[] {
   return [
     '-p',
     project,
@@ -630,13 +631,20 @@ export function gradleArgs(project: string, writeHashes = false): string[] {
     'assembleDebug',
     '--console=plain',
     '--no-daemon',
-    // Not --offline: the first build has to fetch the Android Gradle plugin. Its versions are fixed, so later
-    // builds use out/android-toolchain/gradle-cache and need no network.
+    // Not --offline by default: the first build has to fetch the Android Gradle plugin. Its versions are fixed, so
+    // later builds use out/android-toolchain/gradle-cache and need no network. `build --offline` says so to Gradle,
+    // which then stops at once on anything the cache lacks instead of waiting for a network that is not there.
+    ...(offline ? ['--offline'] : []),
     '--max-workers=2'
   ]
 }
 
-export function gradleBuild(root: string, project: string, writeHashes = false): void {
+export function gradleBuild(
+  root: string,
+  project: string,
+  writeHashes = false,
+  offline = false
+): void {
   if (!writeHashes && !existsSync(join(project, GRADLE_HASHES)))
     throw new Error(
       `${GRADLE_HASHES} is missing from port/android/project: Gradle would not check its downloads`
@@ -650,7 +658,7 @@ export function gradleBuild(root: string, project: string, writeHashes = false):
       '-n',
       '19',
       join(root, 'out/android-toolchain/gradle-8.7/bin/gradle'),
-      ...gradleArgs(project, writeHashes)
+      ...gradleArgs(project, writeHashes, offline)
     ],
     {
       cwd: root,
@@ -856,7 +864,7 @@ async function main(argv: string[]): Promise<void> {
     const hostAt = rest.indexOf('--host')
     const host = hostAt >= 0 ? resolve(rest[hostAt + 1]) : join(root, 'port/host')
     const project = prepareProject(root, abis, debug, host)
-    gradleBuild(root, project, rest.includes('--write-hashes'))
+    gradleBuild(root, project, rest.includes('--write-hashes'), rest.includes('--offline'))
     console.log(JSON.stringify(verifyApk(root, abis, debug), null, 1))
   } else if (command === 'smoke') {
     const at = rest.indexOf('--serial')
@@ -872,7 +880,7 @@ async function main(argv: string[]): Promise<void> {
     console.log(JSON.stringify(verifyApk(root, abis, debug), null, 1))
   } else {
     console.error(
-      'usage: port-android.ts build [--abi arm64-v8a,armeabi-v7a,x86_64] [--jobs N] [--debug] [--objects-only]\n' +
+      'usage: port-android.ts build [--abi arm64-v8a,armeabi-v7a,x86_64] [--jobs N] [--debug] [--objects-only] [--offline]\n' +
         "                             [--write-hashes]   (record the SHA-256 of Gradle's downloads again)\n" +
         '                             [--host DIR]   (port host sources; default port/host)\n' +
         '       port-android.ts verify [--abi ...]\n' +
